@@ -1,19 +1,21 @@
 import { Routes } from '@angular/router';
 import { sairSemsalvarGuard } from './guards/sair-semsalvar-guard';
-import { Lista } from './pages/lista/lista';
-import { TarefaForm } from './pages/tarefa-form/tarefa-form';
 
 export const routes: Routes = [
-  { path: '', component: Lista, title: 'Minhas tarefas' },
+  {
+    path: '',
+    loadComponent: () => import('./pages/lista/lista').then(m => m.Lista),
+    title: 'Minhas tarefas',
+  },
   {
     path: 'nova',
-    component: TarefaForm,
+    loadComponent: () => import('./pages/tarefa-form/tarefa-form').then(m => m.TarefaForm),
     canDeactivate: [sairSemsalvarGuard],
     title: 'Nova tarefa',
   },
   {
     path: 'editar/:id',
-    component: TarefaForm,
+    loadComponent: () => import('./pages/tarefa-form/tarefa-form').then(m => m.TarefaForm),
     canDeactivate: [sairSemsalvarGuard],
     title: 'Editar tarefa',
   },
