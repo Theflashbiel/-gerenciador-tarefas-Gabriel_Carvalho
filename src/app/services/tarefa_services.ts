@@ -3,7 +3,10 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, tap, EMPTY, catchError, finalize } from 'rxjs';
 import { NovaTarefa, Status, Tarefa } from '../models/tarefa_modelo';
 
+export type TipoErro = 'conexao' | 'nao-encontrada' | 'servidor';
+
 @Injectable({ providedIn: 'root' })
+
 export class TarefaService {
   private readonly http = inject(HttpClient);
   private readonly url = 'http://localhost:3000/tarefas';
@@ -12,10 +15,11 @@ export class TarefaService {
 
   private readonly estaCarregando = signal(false);
   private readonly mensagemErro = signal('');
-
+  private readonly tipoDoErro = signal<TipoErro | null>(null);
   public readonly tarefas = this.lista.asReadonly();
   public readonly carregando = this.estaCarregando.asReadonly();
   public readonly erro = this.mensagemErro.asReadonly();
+  public readonly tipoErro = this.tipoDoErro.asReadonly();
 
   public readonly total = computed(() => this.lista().length);
   public readonly totalConcluidas = computed(
@@ -66,16 +70,27 @@ export class TarefaService {
     );
   }
 
-  public limparErro(): void {
-    this.mensagemErro.set('');
+    public limparErro(): void {
+      this.mensagemErro.set('');
+      this.tipoDoErro.set(null);
   }
 
-  private tratarErro(erro: HttpErrorResponse): Observable<never> {
-    let mensagem = 'Algo deu errado. Tente de novo.';
-    if (erro.status === 0) mensagem = 'Sem conexão com o servidor.';
-    if (erro.status === 404) mensagem = 'Esta tarefa não existe mais.';
+    private tratarErro(erro: HttpErrorResponse): Observable<never> {
+      let tipo: TipoErro = 'servidor';
+      let mensagem = 'Algo deu errado. Tente de novo.';
 
-    this.mensagemErro.set(mensagem);
-    return EMPTY;
-  }
+      if (erro.status === 0) {
+        tipo = 'conexao';
+        mensagem = 'Sem conexão com o servidor.';
+      }
+
+      if (erro.status === 404) {
+        tipo = 'nao-encontrada';
+        mensagem = 'Esta tarefa não existe mais.';
+      }
+
+      this.mensagemErro.set(mensagem);
+      this.tipoDoErro.set(tipo);
+      return EMPTY;
+    }
 }

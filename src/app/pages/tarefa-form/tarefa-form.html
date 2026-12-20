@@ -61,7 +61,8 @@
     }
 
     @if (tarefaService.erro()) {
-      <app-aviso tipo="erro" [mensagem]="tarefaService.erro()" />
+      <app-aviso tipo="erro" [mensagem]="tarefaService.erro()" 
+      [tipoErro]="tarefaService.tipoErro()" />
     }
 
     <div class="flex gap-2 justify-end mt-2">

@@ -6,10 +6,11 @@
 
   <app-filtro [filtroAtual]="filtro()" (filtroMudou)="filtro.set($event)" />
 
-    @if (tarefaService.erro()) {
+  @if (tarefaService.erro()) {
     <app-aviso
       tipo="erro"
       [mensagem]="tarefaService.erro()"
+      [tipoErro]="tarefaService.tipoErro()"
       textoBotao="Recarregar"
       (acao)="recarregar()"
     />
