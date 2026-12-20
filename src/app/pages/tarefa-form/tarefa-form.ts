@@ -7,6 +7,7 @@ import { Aviso } from '../../components/aviso/aviso';
 import { NovaTarefa, Prioridade, Status } from '../../models/tarefa_modelo';
 import { TarefaService } from '../../services/tarefa_services';
 import { prazoNaoPassado, textoObrigatorio } from '../../validadores/validadores';
+import { TemAlteracoes } from '../../guards/sair-semsalvar-guard';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink, Aviso],
@@ -14,7 +15,7 @@ import { prazoNaoPassado, textoObrigatorio } from '../../validadores/validadores
   styleUrl: './tarefa-form.css',
   templateUrl: './tarefa-form.html',
 })
-export class TarefaForm {
+export class TarefaForm implements TemAlteracoes {
   protected readonly tarefaService = inject(TarefaService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -53,6 +54,10 @@ export class TarefaForm {
       });
   }
 
+  public temAlteracoes(): boolean {
+    return this.form.dirty;
+  }
+
   protected salvar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -68,8 +73,9 @@ export class TarefaForm {
 
     this.salvando.set(true);
 
-    requisicao$
-      .pipe(finalize(() => this.salvando.set(false)))
-      .subscribe(() => this.router.navigate(['/']));
+    requisicao$.pipe(finalize(() => this.salvando.set(false))).subscribe(() => {
+       this.form.markAsPristine();
+      this.router.navigate(['/']);
+    });
   }
 }
