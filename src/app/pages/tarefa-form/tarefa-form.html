@@ -1,0 +1,56 @@
+<section class="card p-6! min-h-0! max-w-xl mx-auto">
+   <h1 class="text-3xl font-bold mb-6">{{ idEdicao !== null ? 'Editar tarefa' : 'Nova tarefa' }}</h1>
+
+  <form class="flex flex-col gap-4" (ngSubmit)="salvar()">
+    <label class="flex flex-col gap-1">
+      <span class="font-medium">Título *</span>
+      <input
+        class="input"
+        name="titulo"
+        placeholder="Ex.: Estudar Angular"
+        [(ngModel)]="dados.titulo"
+        #campoTitulo="ngModel"
+      />
+    </label>
+    @if (campoTitulo.touched && !tituloValido) {
+      <span class="text-sm text-red-500 -mt-3">O título é obrigatório.</span>
+    }
+
+    <label class="flex flex-col gap-1">
+      <span class="font-medium">Descrição</span>
+      <textarea class="input" name="descricao" rows="3" [(ngModel)]="dados.descricao"></textarea>
+    </label>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <label class="flex flex-col gap-1">
+        <span class="font-medium">Prioridade</span>
+        <select class="input" name="prioridade" [(ngModel)]="dados.prioridade">
+          @for (p of prioridades; track p) {
+            <option [value]="p">{{ p }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="font-medium">Status</span>
+        <select class="input" name="status" [(ngModel)]="dados.status">
+          @for (s of listaStatus; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="font-medium">Prazo</span>
+        <input class="input" type="date" name="prazo" [(ngModel)]="dados.prazo" />
+      </label>
+    </div>
+
+    <div class="flex gap-2 justify-end mt-2">
+      <a routerLink="/" class="btn bg-slate-300 text-black dark:bg-slate-700 dark:text-white">Cancelar</a>
+     <button type="submit" class="btn bg-red-700 text-white hover:bg-red-800" [disabled]="!tituloValido">
+        {{ idEdicao !== null ? 'Salvar alterações' : 'Criar tarefa' }}
+      </button>
+    </div>
+  </form>
+</section>

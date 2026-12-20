@@ -1,0 +1,13 @@
+<div class="flex flex-wrap gap-2">
+  @for (opcao of opcoes; track opcao.valor) {
+    <button
+      type="button"
+      class="badge cursor-pointer transition-opacity"
+      [class.bg-red-700]="filtroAtual === opcao.valor"
+      [class.text-white]="filtroAtual === opcao.valor"
+      (click)="filtroMudou.emit(opcao.valor)"
+    >
+      {{ opcao.texto }}
+    </button>
+  }
+</div>
