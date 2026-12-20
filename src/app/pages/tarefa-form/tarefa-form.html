@@ -46,6 +46,10 @@
       </label>
     </div>
 
+    @if (tarefaService.erro()) {
+      <app-aviso tipo="erro" [mensagem]="tarefaService.erro()" />
+    }
+
     <div class="flex gap-2 justify-end mt-2">
       <a routerLink="/" class="btn bg-slate-300 text-black dark:bg-slate-700 dark:text-white">Cancelar</a>
      <button type="submit" class="btn bg-red-700 text-white hover:bg-red-800" [disabled]="!tituloValido">

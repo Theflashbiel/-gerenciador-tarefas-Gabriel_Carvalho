@@ -26,7 +26,7 @@
         <select
             #seletor
             class="input w-auto cursor-pointer dark:bg-stone-50 bg-slate-900 dark:text-slate-600 text-slate-100 rounded-xl"
-            (change)="mudarStatus.emit($any(seletor.value))"
+            (change)="mudarStatus.emit($any(seletor.value)); seletor.value = tarefa.status"
         >
       @for (s of listaStatus; track s) {
         <option [value]="s" [selected]="s === tarefa.status">{{ s }}</option>

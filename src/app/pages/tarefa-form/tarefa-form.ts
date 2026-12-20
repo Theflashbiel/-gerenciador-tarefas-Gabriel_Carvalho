@@ -3,15 +3,16 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TarefaService } from '../../services/tarefa_services';
 import { NovaTarefa, Prioridade, Status } from '../../models/tarefa_modelo';
+import { Aviso } from '../../components/aviso/aviso';
 
 @Component({
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, Aviso],
   selector: 'app-tarefa-form',
   styleUrl: './tarefa-form.css',
   templateUrl: './tarefa-form.html',
 })
 export class TarefaForm {
-  private readonly tarefaService = inject(TarefaService);
+  protected readonly tarefaService = inject(TarefaService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -30,33 +31,34 @@ export class TarefaForm {
   };
 
   constructor() {
-  const idDaUrl = this.route.snapshot.paramMap.get('id');
-  if (idDaUrl === null) return;
+    this.tarefaService.limparErro();
+    const idDaUrl = this.route.snapshot.paramMap.get('id');
+    if (idDaUrl === null) return;
 
-  this.idEdicao = Number(idDaUrl);
+    this.idEdicao = Number(idDaUrl);
 
-  this.tarefaService.buscarPorId$(this.idEdicao).subscribe({
-    next: ({ id, ...resto }) => {
-      this.dados = resto;
-      this.cdr.markForCheck();
-    },
-    error: () => this.router.navigate(['/']),
-  });
-}
+    this.tarefaService.buscarPorId$(this.idEdicao).subscribe({
+      next: ({ id, ...resto }) => {
+        this.dados = resto;
+        this.cdr.markForCheck();
+      },
+      error: () => this.router.navigate(['/']),
+    });
+  }
 
   protected get tituloValido(): boolean {
     return this.dados.titulo.trim().length > 0;
   }
 
   protected salvar(): void {
-  if (!this.tituloValido) return;
+    if (!this.tituloValido) return;
 
-  const dados = { ...this.dados, titulo: this.dados.titulo.trim() };
+    const dados = { ...this.dados, titulo: this.dados.titulo.trim() };
 
-  const requisicao$ = this.idEdicao !== null
-    ? this.tarefaService.atualizar$(this.idEdicao, dados)
-    : this.tarefaService.adicionar$(dados);
+    const requisicao$ = this.idEdicao !== null
+      ? this.tarefaService.atualizar$(this.idEdicao, dados)
+      : this.tarefaService.adicionar$(dados);
 
-  requisicao$.subscribe(() => this.router.navigate(['/']));
-}
+    requisicao$.subscribe(() => this.router.navigate(['/']));
+  }
 }

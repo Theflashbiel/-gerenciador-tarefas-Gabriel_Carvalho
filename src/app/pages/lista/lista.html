@@ -6,15 +6,28 @@
 
   <app-filtro [filtroAtual]="filtro()" (filtroMudou)="filtro.set($event)" />
 
-  <div class="grid gap-4 grid-cols-1">
-    @for (tarefa of tarefasFiltradas(); track tarefa.id) {
-      <app-card
-        [tarefa]="tarefa"
-        (mudarStatus)="mudarStatus(tarefa.id, $event)"
-        (remover)="remover($event)"
-      />
-    } @empty {
-      <p class="md:col-span-2 text-center text-slate-500 py-10">Nenhuma tarefa encontrada.</p>
-    }
-  </div>
+    @if (tarefaService.erro()) {
+    <app-aviso
+      tipo="erro"
+      [mensagem]="tarefaService.erro()"
+      textoBotao="Recarregar"
+      (acao)="recarregar()"
+    />
+  }
+
+  @if (tarefaService.carregando()) {
+    <app-aviso mensagem="Carregando tarefas..." />
+  } @else if (!tarefaService.erro() || tarefaService.total() > 0) {
+    <div class="grid gap-4 grid-cols-1">
+      @for (tarefa of tarefasFiltradas(); track tarefa.id) {
+        <app-card
+          [tarefa]="tarefa"
+          (mudarStatus)="mudarStatus(tarefa.id, $event)"
+          (remover)="remover($event)"
+        />
+      } @empty {
+        <p class="text-center text-slate-500 py-10">Nenhuma tarefa encontrada.</p>
+      }
+    </div>
+  }
 </section>
