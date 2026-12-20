@@ -29,12 +29,12 @@ export class Lista {
 
 
   protected mudarStatus(id: number, status: Status): void {
-    this.tarefaService.mudarStatus(id, status);
+    this.tarefaService.atualizar$(id, { status }).subscribe();
   }
 
   protected remover(id: number): void {
     if (confirm('Tem certeza que deseja remover esta tarefa?')) {
-      this.tarefaService.remover(id);
+      this.tarefaService.remover$(id).subscribe();
     }
   }
 }

@@ -1,6 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Header } from './components/header/header';
+import { TarefaService } from './services/tarefa_services';
 
 @Component({
   imports: [RouterOutlet, Header],
@@ -8,6 +9,10 @@ import { Header } from './components/header/header';
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App {
-  protected readonly title = signal('gerenciador');
+export class App implements OnInit {
+  private readonly tarefaService = inject(TarefaService);
+
+  ngOnInit(): void {
+    this.tarefaService.carregar$().subscribe();
+  }
 }

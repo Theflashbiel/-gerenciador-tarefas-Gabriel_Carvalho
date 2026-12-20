@@ -1,7 +1,28 @@
 {
   "tarefas": [
-    { "id": 1, "titulo": "Estudar Angular", "descricao": "", "prioridade": "Alta", "status": "Em andamento", "prazo": "2026-12-22" },
-    { "id": 2, "titulo": "Escrever o README da semana 6", "descricao": "", "prioridade": "Média", "status": "Pendente", "prazo": "2026-12-22" },
-    { "id": 3, "titulo": "Configurar o Tailwind", "descricao": "Tema da semana 4", "prioridade": "Baixa", "status": "Concluída", "prazo": "2026-12-08" }
+    {
+      "id": 1,
+      "titulo": "Estudar Angular",
+      "descricao": "",
+      "prioridade": "Alta",
+      "status": "Em andamento",
+      "prazo": "2026-12-22"
+    },
+    {
+      "id": 2,
+      "titulo": "Escrever o README da semana 6",
+      "descricao": "",
+      "prioridade": "Média",
+      "status": "Pendente",
+      "prazo": "2026-12-22"
+    },
+    {
+      "id": 3,
+      "titulo": "Configurar o Tailwind",
+      "descricao": "Tema da semana 4",
+      "prioridade": "Baixa",
+      "status": "Em andamento",
+      "prazo": "2026-12-08"
+    }
   ]
 }

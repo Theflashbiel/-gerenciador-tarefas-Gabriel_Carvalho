@@ -1,14 +1,14 @@
-import { Injectable, computed, signal } from '@angular/core';
-import { NovaTarefa, Prioridade, Status, Tarefa } from '../models/tarefa_modelo';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
+import { NovaTarefa, Status, Tarefa } from '../models/tarefa_modelo';
 
 @Injectable({ providedIn: 'root' })
 export class TarefaService {
-  private proximoId = 4;
+  private readonly http = inject(HttpClient);
+  private readonly url = 'http://localhost:3000/tarefas';
 
-  private readonly lista = signal<Tarefa[]>([ { id: 1, titulo: 'Estudar Angular', descricao: '', prioridade: Prioridade.ALTA, status: Status.EM_ANDAMENTO, prazo: '2026-12-15' },
-    { id: 2, titulo: 'Escrever o README da semana 5', descricao: '', prioridade: Prioridade.MEDIA, status: Status.PENDENTE, prazo: '2026-12-15' },
-    { id: 3, titulo: 'Configurar o Tailwind', descricao: 'Tema da semana 4', prioridade: Prioridade.BAIXA, status: Status.CONCLUIDA, prazo: '2026-12-08' },]);
-
+  private readonly lista = signal<Tarefa[]>([]);
 
   public readonly tarefas = this.lista.asReadonly();
 
@@ -17,37 +17,33 @@ export class TarefaService {
     () => this.lista().filter(t => t.status === Status.CONCLUIDA).length
   );
 
- 
-  public buscarPorId(id: number): Tarefa | undefined {
-    return this.lista().find(t => t.id === id);
-  }
-
-
-  public adicionar(dados: NovaTarefa): void {
-    const nova: Tarefa = { ...dados, id: this.proximoId++ };
-    this.lista.update(tarefas => [...tarefas, nova]);
-  }
-
-
-  public atualizar(id: number, dados: NovaTarefa): void {
-    this.lista.update(tarefas => tarefas.map(t => (t.id === id ? { ...dados, id } : t)));
-  }
-
-  public alternarConclusao(id: number): void {
-    this.lista.update(tarefas =>
-      tarefas.map(t =>
-        t.id === id
-          ? { ...t, status: t.status === Status.CONCLUIDA ? Status.PENDENTE : Status.CONCLUIDA }
-          : t
-      )
+  public carregar$(): Observable<Tarefa[]> {
+    return this.http.get<Tarefa[]>(this.url).pipe(
+      tap(tarefas => this.lista.set(tarefas)),
     );
   }
 
-  public mudarStatus(id: number, status: Status): void {
-    this.lista.update(tarefas => tarefas.map(t => (t.id === id ? { ...t, status } : t)));
+  public buscarPorId$(id: number): Observable<Tarefa> {
+    return this.http.get<Tarefa>(`${this.url}/${id}`);
   }
 
-  public remover(id: number): void {
-    this.lista.update(tarefas => tarefas.filter(t => t.id !== id));
+  public adicionar$(dados: NovaTarefa): Observable<Tarefa> {
+    return this.http.post<Tarefa>(this.url, dados).pipe(
+      tap(nova => this.lista.update(tarefas => [...tarefas, nova])),
+    );
+  }
+
+  public atualizar$(id: number, dados: Partial<NovaTarefa>): Observable<Tarefa> {
+    return this.http.patch<Tarefa>(`${this.url}/${id}`, dados).pipe(
+      tap(editada => this.lista.update(
+        tarefas => tarefas.map(t => (t.id === id ? editada : t)),
+      )),
+    );
+  }
+
+  public remover$(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`).pipe(
+      tap(() => this.lista.update(tarefas => tarefas.filter(t => t.id !== id))),
+    );
   }
 }
