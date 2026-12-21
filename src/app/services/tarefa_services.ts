@@ -1,53 +1,96 @@
-import { Injectable, computed, signal } from '@angular/core';
-import { NovaTarefa, Prioridade, Status, Tarefa } from '../models/tarefa_modelo';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Observable, tap, EMPTY, catchError, finalize } from 'rxjs';
+import { NovaTarefa, Status, Tarefa } from '../models/tarefa_modelo';
+
+export type TipoErro = 'conexao' | 'nao-encontrada' | 'servidor';
 
 @Injectable({ providedIn: 'root' })
+
 export class TarefaService {
-  private proximoId = 4;
+  private readonly http = inject(HttpClient);
+  private readonly url = 'http://localhost:3000/tarefas';
 
-  private readonly lista = signal<Tarefa[]>([ { id: 1, titulo: 'Estudar Angular', descricao: '', prioridade: Prioridade.ALTA, status: Status.EM_ANDAMENTO, prazo: '2026-12-15' },
-    { id: 2, titulo: 'Escrever o README da semana 5', descricao: '', prioridade: Prioridade.MEDIA, status: Status.PENDENTE, prazo: '2026-12-15' },
-    { id: 3, titulo: 'Configurar o Tailwind', descricao: 'Tema da semana 4', prioridade: Prioridade.BAIXA, status: Status.CONCLUIDA, prazo: '2026-12-08' },]);
+  private readonly lista = signal<Tarefa[]>([]);
 
-
+  private readonly estaCarregando = signal(false);
+  private readonly mensagemErro = signal('');
+  private readonly tipoDoErro = signal<TipoErro | null>(null);
   public readonly tarefas = this.lista.asReadonly();
+  public readonly carregando = this.estaCarregando.asReadonly();
+  public readonly erro = this.mensagemErro.asReadonly();
+  public readonly tipoErro = this.tipoDoErro.asReadonly();
 
   public readonly total = computed(() => this.lista().length);
   public readonly totalConcluidas = computed(
     () => this.lista().filter(t => t.status === Status.CONCLUIDA).length
   );
 
- 
-  public buscarPorId(id: number): Tarefa | undefined {
-    return this.lista().find(t => t.id === id);
-  }
+   public carregar$(): Observable<Tarefa[]> {
+    this.limparErro();
+    this.estaCarregando.set(true);
 
-
-  public adicionar(dados: NovaTarefa): void {
-    const nova: Tarefa = { ...dados, id: this.proximoId++ };
-    this.lista.update(tarefas => [...tarefas, nova]);
-  }
-
-
-  public atualizar(id: number, dados: NovaTarefa): void {
-    this.lista.update(tarefas => tarefas.map(t => (t.id === id ? { ...dados, id } : t)));
-  }
-
-  public alternarConclusao(id: number): void {
-    this.lista.update(tarefas =>
-      tarefas.map(t =>
-        t.id === id
-          ? { ...t, status: t.status === Status.CONCLUIDA ? Status.PENDENTE : Status.CONCLUIDA }
-          : t
-      )
+    return this.http.get<Tarefa[]>(this.url).pipe(
+      tap(tarefas => this.lista.set(tarefas)),
+      catchError(erro => this.tratarErro(erro)),
+      finalize(() => this.estaCarregando.set(false)),
     );
   }
 
-  public mudarStatus(id: number, status: Status): void {
-    this.lista.update(tarefas => tarefas.map(t => (t.id === id ? { ...t, status } : t)));
+  public buscarPorId$(id: number): Observable<Tarefa> {
+    return this.http.get<Tarefa>(`${this.url}/${id}`);
   }
 
-  public remover(id: number): void {
-    this.lista.update(tarefas => tarefas.filter(t => t.id !== id));
+  public adicionar$(dados: NovaTarefa): Observable<Tarefa> {
+    this.limparErro();
+
+    return this.http.post<Tarefa>(this.url, dados).pipe(
+      tap(nova => this.lista.update(tarefas => [...tarefas, nova])),
+      catchError(erro => this.tratarErro(erro)),
+    );
   }
+
+  public atualizar$(id: number, dados: Partial<NovaTarefa>): Observable<Tarefa> {
+    this.limparErro();
+
+    return this.http.patch<Tarefa>(`${this.url}/${id}`, dados).pipe(
+      tap(editada => this.lista.update(
+        tarefas => tarefas.map(t => (t.id === id ? editada : t)),
+      )),
+      catchError(erro => this.tratarErro(erro)),
+    );
+  }
+
+  public remover$(id: number): Observable<void> {
+    this.limparErro();
+
+    return this.http.delete<void>(`${this.url}/${id}`).pipe(
+      tap(() => this.lista.update(tarefas => tarefas.filter(t => t.id !== id))),
+      catchError(erro => this.tratarErro(erro)),
+    );
+  }
+
+    public limparErro(): void {
+      this.mensagemErro.set('');
+      this.tipoDoErro.set(null);
+  }
+
+    private tratarErro(erro: HttpErrorResponse): Observable<never> {
+      let tipo: TipoErro = 'servidor';
+      let mensagem = 'Algo deu errado. Tente de novo.';
+
+      if (erro.status === 0) {
+        tipo = 'conexao';
+        mensagem = 'Sem conexão com o servidor.';
+      }
+
+      if (erro.status === 404) {
+        tipo = 'nao-encontrada';
+        mensagem = 'Esta tarefa não existe mais.';
+      }
+
+      this.mensagemErro.set(mensagem);
+      this.tipoDoErro.set(tipo);
+      return EMPTY;
+    }
 }

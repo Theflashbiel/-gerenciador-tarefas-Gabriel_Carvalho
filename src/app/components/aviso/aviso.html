@@ -1,0 +1,23 @@
+@if (tipo === 'carregando') {
+  <div role="status" class="flex flex-col items-center gap-3 py-10 text-slate-500">
+    <img 
+    src="naruto.gif" 
+    alt="Gif naruto comendo" 
+    class="w-32 sm:w-40 rounded-lg" />
+    <p>{{ mensagem }}</p>
+  </div>
+}  @else {
+  <div role="alert" class="flex flex-wrap items-center gap-4 p-4 rounded-xl bg-red-100 text-red-800">
+    @if (tipoErro) {
+      <img [src]="imagens[tipoErro]" alt="" class="w-24 sm:w-32 rounded-lg animate-fadeIn2" />
+    }
+
+    <p class="flex-1 font-medium">⚠ {{ mensagem }}</p>
+
+    @if (textoBotao) {
+      <button type="button" class="btn bg-red-700 text-white hover:bg-red-800" (click)="acao.emit()">
+        {{ textoBotao }}
+      </button>
+    }
+  </div>
+}

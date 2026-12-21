@@ -1,30 +1,35 @@
 <section class="card p-6! min-h-0! max-w-xl mx-auto">
-   <h1 class="text-3xl font-bold mb-6">{{ idEdicao !== null ? 'Editar tarefa' : 'Nova tarefa' }}</h1>
+  <h1 class="text-3xl font-bold mb-6">{{ idEdicao !== null ? 'Editar tarefa' : 'Nova tarefa' }}</h1>
 
-  <form class="flex flex-col gap-4" (ngSubmit)="salvar()">
+  <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="salvar()">
     <label class="flex flex-col gap-1">
       <span class="font-medium">Título *</span>
-      <input
-        class="input"
-        name="titulo"
-        placeholder="Ex.: Estudar Angular"
-        [(ngModel)]="dados.titulo"
-        #campoTitulo="ngModel"
-      />
+      <input class="input" formControlName="titulo" placeholder="Ex.: Estudar Angular" />
     </label>
-    @if (campoTitulo.touched && !tituloValido) {
-      <span class="text-sm text-red-500 -mt-3">O título é obrigatório.</span>
+    @if (form.controls.titulo.touched && form.controls.titulo.errors; as erros) {
+      <span class="text-sm text-red-500 -mt-3">
+        @if (erros['obrigatorio']) {
+          O título é obrigatório.
+        } @else if (erros['minlength']) {
+          Use pelo menos 5 letras.
+        } @else if (erros['maxlength']) {
+          Use no máximo 60 letras.
+        }
+      </span>
     }
 
     <label class="flex flex-col gap-1">
       <span class="font-medium">Descrição</span>
-      <textarea class="input" name="descricao" rows="3" [(ngModel)]="dados.descricao"></textarea>
+      <textarea class="input" formControlName="descricao" rows="3"></textarea>
     </label>
+    @if (form.controls.descricao.touched && form.controls.descricao.hasError('maxlength')) {
+      <span class="text-sm text-red-500 -mt-3">Use no máximo 200 letras.</span>
+    }
 
     <div class="grid gap-4 sm:grid-cols-3">
       <label class="flex flex-col gap-1">
         <span class="font-medium">Prioridade</span>
-        <select class="input" name="prioridade" [(ngModel)]="dados.prioridade">
+        <select class="input" formControlName="prioridade">
           @for (p of prioridades; track p) {
             <option [value]="p">{{ p }}</option>
           }
@@ -33,7 +38,7 @@
 
       <label class="flex flex-col gap-1">
         <span class="font-medium">Status</span>
-        <select class="input" name="status" [(ngModel)]="dados.status">
+        <select class="input" formControlName="status">
           @for (s of listaStatus; track s) {
             <option [value]="s">{{ s }}</option>
           }
@@ -41,15 +46,37 @@
       </label>
 
       <label class="flex flex-col gap-1">
-        <span class="font-medium">Prazo</span>
-        <input class="input" type="date" name="prazo" [(ngModel)]="dados.prazo" />
+        <span class="font-medium">Prazo *</span>
+        <input class="input" type="date" formControlName="prazo" />
       </label>
     </div>
+       @if (form.controls.prazo.touched && form.controls.prazo.errors; as erros) {
+      <span class="text-sm text-red-500 -mt-3">
+        @if (erros['required']) {
+          O prazo é obrigatório.
+        } @else if (erros['prazoPassado']) {
+          O prazo não pode ser um dia que já passou.
+        }
+      </span>
+    } @else if (prazoVencido) {
+      <span class="text-sm text-amber-600 dark:text-amber-400 -mt-3">
+        ⚠ Esta tarefa está atrasada. Se ainda vai fazer, escolha um novo prazo.
+      </span>
+    }
+
+    @if (tarefaService.erro()) {
+      <app-aviso tipo="erro" [mensagem]="tarefaService.erro()" 
+      [tipoErro]="tarefaService.tipoErro()" />
+    }
 
     <div class="flex gap-2 justify-end mt-2">
       <a routerLink="/" class="btn bg-slate-300 text-black dark:bg-slate-700 dark:text-white">Cancelar</a>
-     <button type="submit" class="btn bg-red-700 text-white hover:bg-red-800" [disabled]="!tituloValido">
-        {{ idEdicao !== null ? 'Salvar alterações' : 'Criar tarefa' }}
+      <button type="submit" class="btn bg-red-700 text-white hover:bg-red-800" [disabled]="salvando()">
+        @if (salvando()) {
+          Salvando...
+        } @else {
+          {{ idEdicao !== null ? 'Salvar alterações' : 'Criar tarefa' }}
+        }
       </button>
     </div>
   </form>

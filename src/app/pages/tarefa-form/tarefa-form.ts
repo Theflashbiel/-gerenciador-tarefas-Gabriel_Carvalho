@@ -1,65 +1,91 @@
-import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TarefaService } from '../../services/tarefa_services';
+import { finalize } from 'rxjs';
+import { Aviso } from '../../components/aviso/aviso';
 import { NovaTarefa, Prioridade, Status } from '../../models/tarefa_modelo';
+import { TarefaService } from '../../services/tarefa_services';
+import { prazoNaoPassado, textoObrigatorio } from '../../validadores/validadores';
+import { TemAlteracoes } from '../../guards/sair-semsalvar-guard';
 
 @Component({
-  imports: [FormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, Aviso],
   selector: 'app-tarefa-form',
   styleUrl: './tarefa-form.css',
   templateUrl: './tarefa-form.html',
 })
-export class TarefaForm {
-  private readonly tarefaService = inject(TarefaService);
+export class TarefaForm implements TemAlteracoes {
+  protected readonly tarefaService = inject(TarefaService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly fb = inject(NonNullableFormBuilder);
 
   protected readonly prioridades = Object.values(Prioridade);
   protected readonly listaStatus = Object.values(Status);
 
+  protected readonly salvando = signal(false);
   protected idEdicao: number | null = null;
 
-  protected dados: NovaTarefa = {
-    titulo: '',
-    descricao: '',
-    prioridade: Prioridade.MEDIA,
-    status: Status.PENDENTE,
-    prazo: '',
-  };
+  protected readonly form = this.fb.group({
+    titulo: ['', [textoObrigatorio, Validators.minLength(5), Validators.maxLength(60)]],
+    descricao: ['', Validators.maxLength(200)],
+    prioridade: [Prioridade.MEDIA],
+    status: [Status.PENDENTE],
+    prazo: ['', Validators.required],
+  });
 
   constructor() {
-  
-    const idDaUrl = this.route.snapshot.paramMap.get('id');
-    if (idDaUrl === null) return;
+    this.tarefaService.limparErro();
 
-    const tarefa = this.tarefaService.buscarPorId(Number(idDaUrl));
-    if (!tarefa) {
-      this.router.navigate(['/']); 
+    const idDaUrl = this.route.snapshot.paramMap.get('id');
+    if (idDaUrl === null) {
+      this.form.controls.prazo.addValidators(prazoNaoPassado);
       return;
     }
 
-    
-    const { id, ...resto } = tarefa;
-    this.idEdicao = id;
-    this.dados = { ...resto };
+    this.idEdicao = Number(idDaUrl);
+
+    this.tarefaService.buscarPorId$(this.idEdicao)
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: tarefa => {
+          this.form.patchValue(tarefa);
+          this.form.markAllAsTouched();
+        },
+        error: () => this.router.navigate(['/']),
+      });
   }
 
-  protected get tituloValido(): boolean {
-    return this.dados.titulo.trim().length > 0;
+  protected get prazoVencido(): boolean {
+    const prazo = this.form.controls.prazo;
+    const concluida = this.form.controls.status.value === Status.CONCLUIDA;
+
+    return this.idEdicao !== null && !concluida && prazoNaoPassado(prazo) !== null;
+  }
+  
+  public temAlteracoes(): boolean {
+    return this.form.dirty;
   }
 
   protected salvar(): void {
-    if (!this.tituloValido) return;
-
-    const dados = { ...this.dados, titulo: this.dados.titulo.trim() };
-
-    if (this.idEdicao !== null) {
-      this.tarefaService.atualizar(this.idEdicao, dados); 
-    } else {
-      this.tarefaService.adicionar(dados);                
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
     }
 
-    this.router.navigate(['/']);
+    const valores = this.form.getRawValue();
+    const dados: NovaTarefa = { ...valores, titulo: valores.titulo.trim() };
+
+    const requisicao$ = this.idEdicao !== null
+      ? this.tarefaService.atualizar$(this.idEdicao, dados)
+      : this.tarefaService.adicionar$(dados);
+
+    this.salvando.set(true);
+
+    requisicao$.pipe(finalize(() => this.salvando.set(false))).subscribe(() => {
+       this.form.markAsPristine();
+      this.router.navigate(['/']);
+    });
   }
 }
