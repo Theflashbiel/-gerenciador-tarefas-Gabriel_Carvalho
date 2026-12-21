@@ -49,11 +49,21 @@ export class TarefaForm implements TemAlteracoes {
     this.tarefaService.buscarPorId$(this.idEdicao)
       .pipe(takeUntilDestroyed())
       .subscribe({
-        next: tarefa => this.form.patchValue(tarefa),
+        next: tarefa => {
+          this.form.patchValue(tarefa);
+          this.form.markAllAsTouched();
+        },
         error: () => this.router.navigate(['/']),
       });
   }
 
+  protected get prazoVencido(): boolean {
+    const prazo = this.form.controls.prazo;
+    const concluida = this.form.controls.status.value === Status.CONCLUIDA;
+
+    return this.idEdicao !== null && !concluida && prazoNaoPassado(prazo) !== null;
+  }
+  
   public temAlteracoes(): boolean {
     return this.form.dirty;
   }

@@ -50,13 +50,17 @@
         <input class="input" type="date" formControlName="prazo" />
       </label>
     </div>
-    @if (form.controls.prazo.touched && form.controls.prazo.errors; as erros) {
+       @if (form.controls.prazo.touched && form.controls.prazo.errors; as erros) {
       <span class="text-sm text-red-500 -mt-3">
         @if (erros['required']) {
           O prazo é obrigatório.
         } @else if (erros['prazoPassado']) {
           O prazo não pode ser um dia que já passou.
         }
+      </span>
+    } @else if (prazoVencido) {
+      <span class="text-sm text-amber-600 dark:text-amber-400 -mt-3">
+        ⚠ Esta tarefa está atrasada. Se ainda vai fazer, escolha um novo prazo.
       </span>
     }
 
