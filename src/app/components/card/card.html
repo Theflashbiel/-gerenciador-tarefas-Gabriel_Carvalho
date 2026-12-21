@@ -1,5 +1,5 @@
 <article
-  class="card p-5 min-h-0 border-l-4 flex flex-col gap-3 animate-fadeIn2"
+  class="card p-5 min-h-0 border-l-4 flex flex-col gap-3 animate-fadeIn2 relative"
   [class.border-l-red-500]="tarefa.prioridade === Prioridade.ALTA"
   [class.border-l-yellow-500]="tarefa.prioridade === Prioridade.MEDIA"
   [class.border-l-green-500]="tarefa.prioridade === Prioridade.BAIXA"
@@ -37,4 +37,17 @@
       Remover
     </button>
   </div>
+    @if (concluida) {
+      <img
+        src="pikachu-feliz.gif"
+        alt="Pikachu feliz acenando"
+        class="hidden sm:block absolute right-4 bottom-3 w-20 pointer-events-none"
+      />
+    } @else {
+      <img
+        src="pikachu-andando.webp"
+        alt="Pikachu andando"
+        class="hidden sm:block absolute right-4 bottom-3 w-20 pointer-events-none"
+      />
+    }
 </article>
