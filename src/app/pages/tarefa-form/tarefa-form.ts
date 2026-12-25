@@ -1,8 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
 import { Aviso } from '../../components/aviso/aviso';
 import { NovaTarefa, Prioridade, Status } from '../../models/tarefa_modelo';
 import { TarefaService } from '../../services/tarefa_services';
@@ -25,7 +23,7 @@ export class TarefaForm implements TemAlteracoes {
   protected readonly listaStatus = Object.values(Status);
 
   protected readonly salvando = signal(false);
-  protected idEdicao: number | null = null;
+  protected idEdicao: string | null = null;
 
   protected readonly form = this.fb.group({
     titulo: ['', [textoObrigatorio, Validators.minLength(5), Validators.maxLength(60)]],
@@ -43,18 +41,16 @@ export class TarefaForm implements TemAlteracoes {
       this.form.controls.prazo.addValidators(prazoNaoPassado);
       return;
     }
+    this.idEdicao = idDaUrl;
 
-    this.idEdicao = Number(idDaUrl);
-
-    this.tarefaService.buscarPorId$(this.idEdicao)
-      .pipe(takeUntilDestroyed())
-      .subscribe({
-        next: tarefa => {
-          this.form.patchValue(tarefa);
-          this.form.markAllAsTouched();
-        },
-        error: () => this.router.navigate(['/']),
-      });
+    this.tarefaService.buscarPorId(this.idEdicao).then((tarefa) => {
+      this.form.patchValue(tarefa);
+      this.form.markAllAsTouched();
+      }).catch((erro) => {
+        console.log(erro);
+        this.router.navigate(['/']);
+    });
+    
   }
 
   protected get prazoVencido(): boolean {
@@ -77,15 +73,19 @@ export class TarefaForm implements TemAlteracoes {
     const valores = this.form.getRawValue();
     const dados: NovaTarefa = { ...valores, titulo: valores.titulo.trim() };
 
-    const requisicao$ = this.idEdicao !== null
-      ? this.tarefaService.atualizar$(this.idEdicao, dados)
-      : this.tarefaService.adicionar$(dados);
+    const requisicao = this.idEdicao !== null
+      ? this.tarefaService.atualizar(this.idEdicao, dados)
+      : this.tarefaService.adicionar(dados);
 
     this.salvando.set(true);
 
-    requisicao$.pipe(finalize(() => this.salvando.set(false))).subscribe(() => {
-       this.form.markAsPristine();
+    requisicao.then(() => {
+      this.form.markAsPristine();
       this.router.navigate(['/']);
+      }).catch((erro) => {
+        console.log(erro);
+      }).finally(() => {
+        this.salvando.set(false);
     });
   }
 }

@@ -28,16 +28,21 @@ export class Lista {
     return tarefas.filter(t => t.status === filtro);
   });
 
-  protected recarregar(): void {
-    this.tarefaService.carregar$().subscribe();
-  }
-  protected mudarStatus(id: number, status: Status): void {
-    this.tarefaService.atualizar$(id, { status }).subscribe();
+   protected recarregar(): void {
+    this.tarefaService.carregar();
   }
 
-  protected remover(id: number): void {
+  protected mudarStatus(id: string, status: Status): void {
+    this.tarefaService.atualizar(id, { status }).catch((erro) => {
+      console.log(erro);
+    });
+  }
+
+  protected remover(id: string): void {
     if (confirm('Tem certeza que deseja remover esta tarefa?')) {
-      this.tarefaService.remover$(id).subscribe();
+      this.tarefaService.remover(id).catch((erro) => {
+        console.log(erro);
+      });
     }
   }
 }

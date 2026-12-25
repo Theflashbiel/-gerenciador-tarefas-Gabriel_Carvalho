@@ -1,8 +1,7 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Header } from './components/header/header';
 import { AuthService } from './services/auth_services';
-import { TarefaService } from './services/tarefa_services';
 
 @Component({
   imports: [RouterOutlet, Header],
@@ -10,11 +9,6 @@ import { TarefaService } from './services/tarefa_services';
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App implements OnInit {
+export class App {
   protected readonly authService = inject(AuthService);
-  private readonly tarefaService = inject(TarefaService);
-
-  ngOnInit(): void {
-    this.tarefaService.carregar$().subscribe();
-  }
 }
