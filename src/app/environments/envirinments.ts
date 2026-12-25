@@ -1,6 +1,6 @@
 export const environments = {
   firebase: {
-    apiKey: 'AIzaSyAy•••••••••••••••••••••••••••••••',
+    apiKey: 'AIzaSyAyokfC6PoWZvsTbS6_OdRzWHKlMXRSmR4',
     authDomain: 'gerenciador-tarefas-gabr-18bc1.firebaseapp.com',
     projectId: 'gerenciador-tarefas-gabr-18bc1',
     storageBucket: 'gerenciador-tarefas-gabr-18bc1.firebasestorage.app',
