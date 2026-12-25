@@ -3,6 +3,11 @@ import { sairSemsalvarGuard } from './guards/sair-semsalvar-guard';
 
 export const routes: Routes = [
   {
+    path: 'login',
+    loadComponent: () => import('./pages/login/login').then(m => m.Login),
+    title: 'Entrar',
+  },
+  {
     path: '',
     loadComponent: () => import('./pages/lista/lista').then(m => m.Lista),
     title: 'Minhas tarefas',
