@@ -9,6 +9,6 @@ export const authGuard: CanActivateFn = () => {
 
   return authState(auth).pipe(
     take(1),
-    map(usuario => usuario ? true : router.createUrlTree(['/login'])),
+    map(usuario => usuario?.emailVerified ? true : router.createUrlTree(['/login'])),
   );
 };
