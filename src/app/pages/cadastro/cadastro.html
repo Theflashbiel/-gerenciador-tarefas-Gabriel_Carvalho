@@ -1,0 +1,52 @@
+<section class="flex justify-center items-center min-h-[calc(100vh-2rem)]">
+  <div class="flex flex-col items-center gap-4 w-full max-w-md p-10 rounded-2xl shadow-lg bg-stone-50 dark:bg-slate-900 dark:shadow-white/40">
+    <img src="bookshelf.png" alt="" class="w-20" />
+
+    <h1 class="text-2xl font-bold text-center">Criar conta</h1>
+
+    <form class="flex flex-col gap-3 w-full" [formGroup]="form" (ngSubmit)="cadastrar()">
+      <label class="flex flex-col gap-1">
+        <span class="font-medium">Nome</span>
+        <input class="input" formControlName="nome" autocomplete="name" />
+      </label>
+      @if (form.controls.nome.touched && form.controls.nome.invalid) {
+        <span class="text-sm text-red-500">O nome é obrigatório.</span>
+      }
+
+      <label class="flex flex-col gap-1">
+        <span class="font-medium">E-mail</span>
+        <input class="input" type="email" formControlName="email" autocomplete="email" />
+      </label>
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <span class="text-sm text-red-500">Digite um e-mail válido.</span>
+      }
+
+      <label class="flex flex-col gap-1">
+        <span class="font-medium">Senha</span>
+        <input class="input" type="password" formControlName="senha" autocomplete="new-password" />
+      </label>
+      @if (form.controls.senha.touched && form.controls.senha.invalid) {
+        <span class="text-sm text-red-500">Use pelo menos 6 caracteres.</span>
+      }
+            <label class="flex flex-col gap-1">
+        <span class="font-medium">Confirme a senha</span>
+        <input class="input" type="password" formControlName="confirmarSenha" autocomplete="new-password" />
+      </label>
+      @if (form.controls.confirmarSenha.touched && form.hasError('senhasDiferentes')) {
+        <span class="text-sm text-red-500">As senhas não são iguais.</span>
+      }
+      <button type="submit" class="btn mt-2 bg-red-700 text-white hover:bg-red-800" [disabled]="salvando()">
+        {{ salvando() ? 'Criando...' : 'Criar conta' }}
+      </button>
+    </form>
+
+    @if (erro()) {
+      <p role="alert" class="text-red-600 dark:text-red-400 text-center">{{ erro() }}</p>
+    }
+
+    <p class="text-sm">
+      Já tem conta?
+      <a routerLink="/login" class="font-semibold underline">Entrar</a>
+    </p>
+  </div>
+</section>

@@ -8,6 +8,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/login/login').then(m => m.Login),
     title: 'Entrar',
   },
+    {
+    path: 'cadastro',
+    loadComponent: () => import('./pages/cadastro/cadastro').then(m => m.Cadastro),
+    title: 'Criar conta',
+  },
   {
     path: '',
     loadComponent: () => import('./pages/lista/lista').then(m => m.Lista),

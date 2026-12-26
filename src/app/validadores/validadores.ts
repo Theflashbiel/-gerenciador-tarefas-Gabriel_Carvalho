@@ -10,3 +10,8 @@ export function prazoNaoPassado(campo: AbstractControl<string>): ValidationError
   const fimDoPrazo = new Date(`${campo.value}T23:59:59`);
   return fimDoPrazo < new Date() ? { prazoPassado: true } : null;
 }
+
+export function senhasIguais(form: AbstractControl): ValidationErrors | null {
+  const { senha, confirmarSenha } = form.value;
+  return senha === confirmarSenha ? null : { senhasDiferentes: true };
+}
