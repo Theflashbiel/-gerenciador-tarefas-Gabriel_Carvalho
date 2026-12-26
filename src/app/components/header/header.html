@@ -1,6 +1,6 @@
 <header class="nav-link">
-  <div class=" ml-4 flex flex-col sm:flex-row items-center justify-between gap-3 p-4">
-    <a routerLink="/" class="text-2xl font-bold text-red-700 dark:text-red-400 hover:animate-direita">Gerenciador de Tarefas</a>
+  <div class="flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] items-center gap-3 p-4">
+    <a routerLink="/" class="lg:justify-self-start text-2xl font-bold text-red-700 dark:text-red-400 hover:animate-direita">Gerenciador de Tarefas</a>
 
     @if (authService.usuario(); as usuario) {
       <nav class="flex gap-2">
@@ -8,12 +8,8 @@
         <a routerLink="/nova" routerLinkActive="bg-gray-300 dark:bg-gray-800" class="nav-link">Nova tarefa</a>
       </nav>
 
-      <span class="badge">
-        {{ tarefaService.totalConcluidas() }}/{{ tarefaService.total() }} concluídas
-      </span>
-
-      <div class="flex items-center gap-3">
-        <span>{{ usuario.displayName }}</span>
+      <div class="flex flex-wrap items-center justify-center gap-3 lg:justify-self-end">
+        <span class="max-w-40 truncate" [title]="usuario.displayName">{{ usuario.displayName }}</span>
         <button type="button" class="btn bg-red-700 text-white hover:bg-red-800" (click)="sair()">Sair</button>
       </div>
     }

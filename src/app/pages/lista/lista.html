@@ -1,6 +1,11 @@
 <section class="flex flex-col gap-6">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <h1 class="text-3xl font-bold">Minhas tarefas</h1>
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-3xl font-bold">Minhas tarefas</h1>
+        <span class="badge">
+          {{ tarefaService.totalConcluidas() }}/{{ tarefaService.total() }} concluídas
+        </span>
+    </div>
     <a routerLink="/nova" class="btn bg-red-700 text-white hover:bg-red-800 text-center">+ Nova tarefa</a>
   </div>
 

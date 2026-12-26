@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/auth_services';
-import { TarefaService } from '../../services/tarefa_services';
 
 @Component({
   imports: [RouterLink, RouterLinkActive],
@@ -12,7 +11,6 @@ import { TarefaService } from '../../services/tarefa_services';
 export class Header {
   private readonly router = inject(Router);
   protected readonly authService = inject(AuthService);
-  protected readonly tarefaService = inject(TarefaService);
 
   protected sair(): void {
     if (!confirm('Tem certeza que deseja sair?')) return;
